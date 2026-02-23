@@ -182,3 +182,22 @@ curl -X POST http://localhost:5050/api/import \
 
 ---
 *最后更新: 2025-02-22*
+
+## 2025-02-22 更新
+
+### 新增功能
+- ✅ **登录密码保护** - 默认密码 `timeline123`，在 `app.py` 中修改
+- ✅ **登出按钮** - 右上角
+- ✅ **侧边栏折叠** - logo 旁边的 ◀ 按钮可隐藏侧边栏
+- ✅ **点击任务定位** - 点击左侧任务自动滚动到 timeline 对应位置
+- ✅ **默认定位 Today** - 每次打开自动滚动到今天
+- ✅ **Overall Progress 自动计算** - 所有 Phase 进度的平均值
+- ✅ **Phase 重叠错开显示** - 时间重叠的 phase 会垂直排列
+- ✅ **Priority 颜色** - 高红/中黄/低绿
+- ✅ **删除 Urgency** - 只保留 Priority
+
+### 密码修改方法
+编辑 `/Users/chuxuanfu/tasks/app.py`:
+```python
+APP_PASSWORD = "timeline123"  # 修改这里
+```
