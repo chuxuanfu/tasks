@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#3b82f6">
+    <title>Task Timeline Planner</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- 左侧边栏 -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.59L18 11l-6 6z"/></svg>
+                    Timeline Planner
+                </div>
+                <!-- 隐藏侧边栏按钮 -->
+                <button class="sidebar-collapse-btn" id="collapseSidebar" title="Hide Sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Tasks</div>
+                    <div class="task-list" id="taskList"></div>
+                </div>
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Filters</div>
+                    <div class="form-group">
+                        <select class="form-input form-select" id="filterPriority">
+                            <option value="">All Priorities</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="searchInput" placeholder="Search...">
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 展开侧边栏按钮（侧边栏隐藏时显示） -->
+        <button class="sidebar-expand-btn" id="expandSidebar" title="Show Sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                    </button>
+                    <h1 class="header-title">Timeline</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" id="zoomOut"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg></button>
+                        <span class="zoom-level" id="zoomLevel">100%</span>
+                        <button class="zoom-btn" id="zoomIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg></button>
+                    </div>
+                    <button class="btn btn-secondary" id="todayBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Today</span></button>
+                    <button class="btn btn-secondary" id="importBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Import</span></button>
+                    <button class="btn btn-secondary" id="exportBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><span>Export</span></button>
+                    <button class="btn btn-primary" id="addTaskBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Add Task</span></button>
+                </div>
+            </header>
+            <div class="timeline-container" id="timelineContainer">
+                <div class="timeline-header" id="timelineHeader">
+                    <div class="timeline-header-spacer">Tasks</div>
+                    <div class="timeline-header-scroll" id="timelineHeaderScroll">
+                        <div class="timeline-header-dates" id="timelineHeaderDates"></div>
+                    </div>
+                </div>
+                <div class="timeline-body" id="timelineBody">
+                    <div class="timeline-task-labels" id="taskLabels"></div>
+                    <div class="timeline-scroll-container" id="timelineScrollContainer">
+                        <div class="timeline-grid" id="timelineGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">New Task</h2>
+                <button class="modal-close" id="closeModal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <input type="hidden" id="taskId">
+                    <div class="form-group">
+                        <label class="form-label">Task Name *</label>
+                        <input type="text" class="form-input" id="taskName" required placeholder="Enter task name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input" id="taskDescription" placeholder="Description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-input form-select" id="taskPriority">
+                            <option value="High">High (Red)</option>
+                            <option value="Medium" selected>Medium (Yellow)</option>
+                            <option value="Low">Low (Green)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Overall Progress (auto-calculated)</label>
+                        <div style="font-size:1.5rem;font-weight:600;color:var(--accent-blue);" id="progressDisplay">0%</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phases</label>
+                        <div class="phases-list" id="phasesList"></div>
+                        <button type="button" class="add-phase-btn" id="addPhaseBtn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                            Add Phase
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="deleteTaskBtn" style="display:none;">Delete</button>
+                <button type="button" class="btn btn-primary" id="saveTaskBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Import Data</h2>
+                <button class="modal-close" onclick="closeImportModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Select JSON File</label>
+                    <input type="file" class="form-input" id="importFile" accept=".json">
+                </div>
+                <p style="color:var(--text-secondary);font-size:0.875rem;">This will replace all existing data.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+                <button class="btn btn-primary" id="confirmImportBtn">Import</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
